@@ -1,0 +1,14 @@
+node_modules
+.expo
+dist
+android
+ios
+coverage
+package-lock.json
+expo-env.d.ts
+
+# Written by Expo's template and tools
+AGENTS.md
+README.md
+.claude
+.vscode

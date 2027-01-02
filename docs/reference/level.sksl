@@ -1,0 +1,30 @@
+uniform float2 res;
+uniform float t;
+uniform float level;
+uniform float tilt;
+uniform float amp;
+uniform float3 hue;
+uniform float3 ink;
+
+float surface(float x, float phase) {
+  return level + tilt * (x - 0.5)
+    + amp * (sin(x * 5.2 + t * 1.1 + phase) + 0.45 * sin(x * 9.7 - t * 1.7 + phase));
+}
+float grain(float2 p) {
+  return fract(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453) - 0.5;
+}
+half4 main(float2 p) {
+  float2 uv = p / res;
+  float px = 1.5 / res.y;
+  float front = uv.y - surface(uv.x, 0.0);
+  float back  = uv.y - surface(uv.x, 2.1) + 0.035;
+  float3 deep = mix(ink, hue, 0.10);
+  float3 c = ink;
+  c += hue * 0.10 * exp(-max(-front, 0.0) * 7.0) * step(front, 0.0);
+  c = mix(c, mix(ink, hue, 0.20), smoothstep(-px, px, back) * 0.8);
+  float3 body = mix(mix(ink, hue, 0.74), deep, smoothstep(0.0, 0.42, front));
+  c = mix(c, body, smoothstep(-px, px, front));
+  c += hue * 0.75 * exp(-abs(front) * 130.0);
+  c += grain(p) * 0.018;
+  return half4(half3(c), 1.0);
+}
